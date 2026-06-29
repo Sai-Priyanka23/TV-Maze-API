@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TV Maze Search</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        text-align: center;
+
+      }
+
+      #container {
+        display: none;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 20px;
+        margin-top: 20px;
+      }
+
+      .card {
+        border: 1px solid black;
+        padding: 10px;
+        text-align: center;
+        cursor: pointer;
+      }
+
+      .card img {
+        width: 150px;
+        height: 220px;
+      }
+
+      #details {
+        display: none; /* was missing this */
+        margin-top: 30px;
+        border: 2px solid black;
+        padding: 20px;
+        }
+
+      #details img {
+        width: 250px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>TV Maze</h1>
+    <input id="query" placeholder="Enter TV Show Name" />
+
+    <button onclick="search()">Search</button>
+
+    <div id="container"></div>
+    <div id="details"></div>
+
+    <script>
+      let shows = [];
+
+      async function search() {
+        try {
+          const qry = document.getElementById("query").value;
+
+          const response = await fetch(
+            `https://api.tvmaze.com/search/shows?q=${qry}`
+          );
+
+          const data = await response.json();
+
+          if (data.length == 0) {
+            document.getElementById("container").style.display = "none";
+            alert("No TV Shows Found");
+            return;
+          }
+
+          shows = data;
+
+          const container = document.getElementById("container");
+
+          container.innerHTML = "";
+          container.style.display = "grid";
+
+          document.getElementById("details").innerHTML = "";
+
+          data.forEach((obj, index) => {
+            const show = obj.show;
+
+            container.innerHTML += `
+              <div class="card">
+                <h2>${show.name}</h2>
+                <img src="${show.image ? show.image.medium : ""}">
+                <p>Genres: ${show.genres.join(", ")}</p>
+                <button onclick="details(${index})">
+                  Show Details
+                </button>
+                <div id="details${index}"></div>
+              </div>
+            `;
+          });
+        } catch (error) {
+          alert("TV Show not found");
+        }
+      }
+
+      function details(index) {
+        const show = shows[index].show;
+
+        document.getElementById(`details${index}`).innerHTML = `
+          <p><b>Language:</b> ${show.language}</p>
+          <p><b>Rating:</b> ${show.rating.average || "N/A"}</p>
+          <p><b>Status:</b> ${show.status}</p>
+          <p><b>Network:</b> ${show.network ? show.network.name : "Not Available"}</p>
+          <p><b>Schedule:</b> ${show.schedule.days.join(", ")} ${show.schedule.time}</p>
+        `;
+      }
+    </script>
+  </body>
+</html>
